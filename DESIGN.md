@@ -470,6 +470,16 @@ A class's year on a month grid (`@event-calendar/core`, restyled through its `--
 - **Term weeks:** the week's label (`T1 W3`, with `A` or `B` for a fortnightly class) in 11px house-deep at the start of each row.
 - Each lesson shows its period in bold and its number and name, and links to the lesson in the class's order. Square corners, no shadows. Lessons not marked taught, lessons past their unit's end date and lessons with no period left are listed under the grid as ruled rows led by the date.
 
+### Unit Evaluation
+
+A class's evaluation of the unit leads its coverage page, above the coverage tables and at their 1040px width, under a Headline and a 2px ink rule. Only a class tab shows it; Every plan and a strand don't.
+
+- **Read:** the three headings (What worked, What could change, Student voice) as 16px h3s, each over its prose in 15px body, paragraphs as written and kept to the measure. A heading left empty reads "Nothing written under this heading yet." in 14px muted. The Evaluation by line closes it, 13px/700 ink 2: "Evaluation by Ms Example · 27 Jun 2026". **Edit** sits at the right of the heading.
+- **Not written yet:** a 15px ink 2 line saying when and what to write, then a primary **Write the unit evaluation**.
+- **Open:** the app's own fields (Inputs / Fields), one textarea per heading with room for a paragraph (7.5em) that grows with the text, its placeholder saying what goes there; Student voice's says nothing may identify a student. Evaluation by and Date share a row. **Save** (primary, `Ctrl S`) needs words under at least one heading; Cancel after a change asks in the page (Escape Prompt's form, inline): **Keep my changes** and **Undo my changes**.
+- **Prompts beside it:** a 300px column, 48px from the text, read while writing and never copied in: Feedback from this unit, What changed on the day, and Not taught, each under a 2px ink rule with a 13px/800 heading and a muted count. Feedback and deviations are paper entries topped with a 3px house rule (rule-strong once applied or declined), the lesson number in a 20px condensed house-deep leading cell, the text in 14px, and a 12px/700 muted line linking the lesson with its date and status. Four of each show; "N more" opens the rest. Not taught is a ruled list with the syllabus id as a bold house-deep label.
+- Below 1000px the prompts move under the evaluation.
+
 ### Coverage Table
 
 A unit's dot points as a ruled table per registry phase, capped at 1040px so the flags sit near the words they judge. Above the first table: a toolbar ("Only rows worth a second look" with its count, then Open all and Close all), and a ruled Key disclosure whose summary is the legend in real text and which opens on each flag's meaning.

@@ -2,8 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { dump } from './format.ts';
 import { STARTER_SCHEMAS } from './starter.ts';
+import type { DeliveryRecord } from './deliveries.ts';
+import type { Lesson } from './types.ts';
 import {
 	evaluationPath,
+	evaluationPrompts,
 	evaluationUnitRef,
 	fromEvaluationDraft,
 	hasWords,
@@ -126,5 +129,91 @@ describe('the starter schema', () => {
 		const bad = { ...fixture(), unit: 'bread', date: '27/06/2030' };
 		const problems = schemas.validate('evaluation.schema.json', bad).map((p) => p.path);
 		expect(problems.sort()).toEqual(['date', 'unit']);
+	});
+});
+
+describe('the prompts beside an evaluation', () => {
+	const plan = (title: string) => ({ title }) as Lesson;
+	const held: { ref: string; record: DeliveryRecord }[] = [
+		{
+			ref: 'lessons/02_proving.json',
+			record: {
+				offering: '2030-y8',
+				lesson: 'units/bread/lessons/02_proving.json',
+				deliveries: [
+					{
+						taught: '2030-05-12',
+						deviations: '  Skipped the second rise.  ',
+						plan: plan('Proving dough'),
+						feedback: [
+							{ issue: 'Ran out of yeast.', change: 'Order more.', status: 'applied' },
+							{ issue: 'Too long on hygiene.', change: '  ', status: 'open' }
+						]
+					}
+				]
+			}
+		},
+		{
+			ref: 'lessons/01_why_bread_rises.json',
+			record: {
+				offering: '2030-y8',
+				lesson: 'units/bread/lessons/01_why_bread_rises.json',
+				deliveries: [
+					{ source: 'migrated', feedback: [{ issue: 'Demo hard to see.', status: 'declined' }] },
+					{ taught: '2030-05-05', deviations: '' }
+				]
+			}
+		}
+	];
+	const titles = (ref: string) => (ref.includes('01') ? 'Why bread rises' : ref);
+
+	it('lists every feedback item and deviation in lesson order, with no blank ones', () => {
+		const { feedback, deviations } = evaluationPrompts(held, titles);
+		expect(feedback).toEqual([
+			{
+				ref: 'lessons/01_why_bread_rises.json',
+				title: 'Why bread rises',
+				taught: null,
+				text: 'Demo hard to see.',
+				status: 'declined'
+			},
+			{
+				ref: 'lessons/02_proving.json',
+				title: 'Proving dough',
+				taught: '2030-05-12',
+				text: 'Ran out of yeast.',
+				change: 'Order more.',
+				status: 'applied'
+			},
+			{
+				ref: 'lessons/02_proving.json',
+				title: 'Proving dough',
+				taught: '2030-05-12',
+				text: 'Too long on hygiene.',
+				status: 'open'
+			}
+		]);
+		expect(deviations).toEqual([
+			{
+				ref: 'lessons/02_proving.json',
+				title: 'Proving dough',
+				taught: '2030-05-12',
+				text: 'Skipped the second rise.'
+			}
+		]);
+	});
+
+	it('keeps to one term when asked, and always keeps an undated delivery', () => {
+		const calendar = {
+			year: 2030,
+			periods: [],
+			terms: [
+				{ name: 'Term 1', start: '2030-02-01', end: '2030-04-10' },
+				{ name: 'Term 2', start: '2030-04-28', end: '2030-07-04' }
+			]
+		};
+		const { feedback, deviations } = evaluationPrompts(held, titles, 'Term 1', [calendar]);
+		expect(feedback.map((f) => f.text)).toEqual(['Demo hard to see.']);
+		expect(deviations).toEqual([]);
 	});
 });

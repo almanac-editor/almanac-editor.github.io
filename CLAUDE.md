@@ -119,7 +119,8 @@ src/lib/components/, src/routes/   UI
   page, which reads that one class's records (`Data.classDeliveries`), as
   does the search page when it searches a class. A
   unit's coverage page reads one class's records for that unit only
-  (`Data.unitDeliveries`).
+  (`Data.unitDeliveries`), and that class's unit evaluation, one file
+  (`Data.unitEvaluation`).
 - **Search reads on demand.** The search page reads the plans of the place
   searched once, when it opens, a few at a time (`mapLimit`), then searches
   them in memory on each keystroke. Nothing is indexed or saved. A folder is
