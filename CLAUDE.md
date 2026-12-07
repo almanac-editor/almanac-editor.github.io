@@ -39,6 +39,8 @@ src/lib/domain/   plain TypeScript, no Svelte, unit-tested
   lessonEdit.ts   toDraft / fromDraft: editing without disturbing the file
   offerings.ts    port of the data repo's scripts/offering_lessons.py
   deliveries.ts   delivery records: what a class was taught, and its feedback
+  unitEvaluation.ts a class's unit evaluation: What worked, What could change,
+                  Student voice, Evaluation by (offerings/<class>/evaluations/)
   versions.ts     a lesson's history: each distinct plan classes were taught
   planDiff.ts     what changed between two versions of a plan, field by field
   materials.ts    links to what a class saw, and where the plan's outputs land
@@ -83,8 +85,8 @@ src/lib/components/, src/routes/   UI
     it empty.
   - Check against a real clone with `DATA_REPO=../subject-almanac npm test`.
     Run it after any change to `format.ts`, `lessonEdit.ts`, `offeringEdit.ts`,
-    `offerings.ts`, `tasks.ts`, `deliveries.ts`, `assessmentEdit.ts`, `notificationEdit.ts`
-    or `textBlocks.ts`.
+    `offerings.ts`, `tasks.ts`, `deliveries.ts`, `assessmentEdit.ts`, `notificationEdit.ts`,
+    `textBlocks.ts` or `unitEvaluation.ts`.
   - Numbers are whole. A task's `weight` is a `number` in the schema, but
     Python writes `12.0` where JavaScript writes `12`, so the editor takes
     whole weights only.

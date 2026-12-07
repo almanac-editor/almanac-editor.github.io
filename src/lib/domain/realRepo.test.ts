@@ -59,6 +59,7 @@ import { lessonsForOffering } from './offerings.ts';
 import { join as joinPath } from './paths.ts';
 import { fromTaskDrafts, tasksForOffering, toTaskDrafts } from './tasks.ts';
 import type { Lesson, Offering, SchoolCalendar, Unit } from './types.ts';
+import { fromEvaluationDraft, toEvaluationDraft, type UnitEvaluation } from './unitEvaluation.ts';
 import { Schemas } from './validate.ts';
 
 const root = process.env.DATA_REPO;
@@ -80,6 +81,7 @@ describe.skipIf(!root)('real data repo', () => {
 		.map((f) => relative(repo, f).replaceAll('\\', '/'));
 	const read = (rel: string) => readFileSync(joinFs(repo, rel), 'utf-8');
 	const units = files.filter((f) => f.endsWith('/unit.json'));
+	const evaluations = files.filter((f) => /^offerings\/[^/]+\/evaluations\//.test(f));
 	const lessons = files.filter((f) => /^subjects\/.*\/lessons\/.*\.json$/.test(f));
 	const records = files.filter((f) => /^offerings\/[^/]+\/taught\//.test(f));
 	const offerings = files.filter((f) => /^offerings\/[^/]+\.json$/.test(f));
@@ -101,7 +103,7 @@ describe.skipIf(!root)('real data repo', () => {
 		// JSON under subjects/ (question banks, taxonomies) belongs to other tools.
 		// outcome.json is skipped: one lacks its final newline, which an edit in
 		// the app adds. Its untouched-draft test compares with the house format.
-		const writable = [...units, ...lessons, ...offerings, ...records];
+		const writable = [...units, ...lessons, ...offerings, ...records, ...evaluations];
 		const changed = writable.filter((f) => dump(JSON.parse(read(f))) !== read(f));
 		expect(changed).toEqual([]);
 	});
@@ -160,11 +162,31 @@ describe.skipIf(!root)('real data repo', () => {
 			...files
 				.filter((f) => f.endsWith('/outcome.json'))
 				.map((f) => [f, 'outcome.schema.json'] as const),
-			...calendars.map((f) => [f, 'calendar.schema.json'] as const)
+			...calendars.map((f) => [f, 'calendar.schema.json'] as const),
+			...evaluations.map((f) => [f, 'evaluation.schema.json'] as const)
 		]
 			.map(([f, name]) => [f, starter.validate(name, JSON.parse(read(f)))] as const)
 			.filter(([, problems]) => problems.length > 0);
 		expect(invalid).toEqual([]);
+	});
+
+	it('saves every untouched unit evaluation as the same bytes, valid, at its own path', () => {
+		const bad = evaluations.flatMap((f) => {
+			const doc: UnitEvaluation = JSON.parse(read(f));
+			const next = fromEvaluationDraft(doc, toEvaluationDraft(doc), '', '');
+			const problems = schemas.has('evaluation.schema.json')
+				? schemas.validate('evaluation.schema.json', next)
+				: [];
+			const at = f.slice(0, f.indexOf('/evaluations/'));
+			const offering: Offering = JSON.parse(read(`${at}.json`));
+			const ok =
+				dump(next) === read(f) &&
+				problems.length === 0 &&
+				doc.offering === offering.id &&
+				f === `${at}/evaluations/${doc.unit}/evaluation.json`;
+			return ok ? [] : [f];
+		});
+		expect(bad).toEqual([]);
 	});
 
 	it('saves every untouched school calendar as the same bytes, valid', () => {

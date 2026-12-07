@@ -3,6 +3,7 @@ import { Data } from './data.ts';
 import { dump } from './domain/format.ts';
 import { blankLesson } from './domain/newLesson.ts';
 import { blankUnit } from './domain/newUnit.ts';
+import { STARTER_SCHEMAS } from './domain/starter.ts';
 import { ConflictError, NotFoundError, type Loaded } from './domain/repo.ts';
 import { contentOf, type Store, type Write } from './domain/store.ts';
 import type { Lesson, Offering, Unit } from './domain/types.ts';
@@ -156,6 +157,7 @@ describe('Data.createUnit', () => {
 		await data.createUnit('subjects/dt/units/products', blankUnit('Products', 'D&T', ''));
 		expect(store.writes).toEqual([
 			'schemas/calendar.schema.json',
+			'schemas/evaluation.schema.json',
 			'schemas/lesson.schema.json',
 			'schemas/offering.schema.json',
 			'schemas/outcome.schema.json',
@@ -345,6 +347,94 @@ describe('Data.calendars and classDeliveries', () => {
 		await data.saveCalendar({ ...cal, terms: [] }, sha, 'Edit 2030 calendar');
 		expect(store.writes).toEqual(['calendar/2030.json', 'calendar/2030.json']);
 		await expect(data.saveCalendar(cal, null, 'again')).rejects.toBeInstanceOf(ConflictError);
+	});
+});
+
+describe('Data.unitEvaluation', () => {
+	const UNIT_A = 'subjects/sorting/units/a';
+	const PATH = 'offerings/2030_y8/evaluations/units/a/evaluation.json';
+	const y8: Offering = { id: '2030-y8', subject: 'subjects/sorting' } as Offering;
+	const draft = {
+		worked: 'The sock pile.',
+		could_change: '',
+		student_voice: '',
+		by: 'Ms Example',
+		date: '2030-06-27'
+	};
+
+	function evaluations(withSchema = true) {
+		const files = new Map([
+			['offerings/2030_y8.json', dump(y8)],
+			['offerings/2030_y9.json', dump({ id: '2030-y9', subject: 'subjects/other' })]
+		]);
+		if (withSchema) {
+			files.set(
+				'schemas/evaluation.schema.json',
+				JSON.stringify(STARTER_SCHEMAS['evaluation.schema.json'])
+			);
+		}
+		const store = new MemoryStore(files);
+		return { store, data: new Data(store) };
+	}
+
+	it('is null until the class has one, then reads it', async () => {
+		const { store, data } = evaluations();
+		expect(await data.unitEvaluation('offerings/2030_y8.json', UNIT_A)).toBeNull();
+		await data.saveUnitEvaluation('offerings/2030_y8.json', y8, UNIT_A, null, draft);
+		expect(store.writes).toEqual([PATH]);
+		const held = await data.unitEvaluation('offerings/2030_y8.json', UNIT_A);
+		expect(held?.doc).toEqual({
+			offering: '2030-y8',
+			unit: 'units/a',
+			worked: 'The sock pile.',
+			by: 'Ms Example',
+			date: '2030-06-27'
+		});
+	});
+
+	it('is null for a class that teaches another subject', async () => {
+		const { store, data } = evaluations();
+		store.files.set('offerings/2030_y9/evaluations/units/a/evaluation.json', '{}');
+		expect(await data.unitEvaluation('offerings/2030_y9.json', UNIT_A)).toBeNull();
+	});
+
+	it('saves over what it wrote, and refuses when the file changed meanwhile', async () => {
+		const { store, data } = evaluations();
+		const first = await data.saveUnitEvaluation('offerings/2030_y8.json', y8, UNIT_A, null, draft);
+		const second = await data.saveUnitEvaluation('offerings/2030_y8.json', y8, UNIT_A, first, {
+			...draft,
+			student_voice: 'They liked sorting.'
+		});
+		expect(second.doc.student_voice).toBe('They liked sorting.');
+		store.files.set(PATH, dump({ ...second.doc, worked: 'Changed elsewhere.' }));
+		await expect(
+			data.saveUnitEvaluation('offerings/2030_y8.json', y8, UNIT_A, second, draft)
+		).rejects.toBeInstanceOf(ConflictError);
+	});
+
+	it('refuses a first evaluation when one appeared meanwhile', async () => {
+		const { store, data } = evaluations();
+		store.files.set(PATH, '{}');
+		await expect(
+			data.saveUnitEvaluation('offerings/2030_y8.json', y8, UNIT_A, null, draft)
+		).rejects.toBeInstanceOf(ConflictError);
+	});
+
+	it('writes nothing when the schema refuses it, and saves unchecked without one', async () => {
+		const { store, data } = evaluations();
+		await expect(
+			data.saveUnitEvaluation('offerings/2030_y8.json', y8, UNIT_A, null, {
+				...draft,
+				date: 'June'
+			})
+		).rejects.toThrow();
+		expect(store.writes).toEqual([]);
+		const bare = evaluations(false);
+		await bare.data.saveUnitEvaluation('offerings/2030_y8.json', y8, UNIT_A, null, {
+			...draft,
+			date: 'June'
+		});
+		expect(bare.store.writes).toEqual([PATH]);
 	});
 });
 
