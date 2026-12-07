@@ -10,6 +10,7 @@
 
 import { decodeBase64, encodeBase64, type RepoTarget } from './domain/repo.ts';
 import { snapshot, type DeliveryRecord } from './domain/deliveries.ts';
+import type { UnitEvaluation } from './domain/unitEvaluation.ts';
 import type { Kind, Lesson, Offering, SchoolCalendar, Tier, Unit } from './domain/types.ts';
 
 export const DEMO_TARGET: RepoTarget = { owner: 'sample', repo: 'almanac', branch: 'main' };
@@ -58,6 +59,20 @@ const productDesign: Unit = {
 	unit_title: 'Designing everyday products',
 	description:
 		'Students follow a design brief from need to prototype, redesigning a small object they use every day.',
+	overview:
+		'Students learn that every object answers a need, and that a designer chose each part of the answer. They rank real objects, write a brief, sketch, build a cardboard prototype and test it with a user.\n\nThe big ideas: design is a set of choices, a brief names who it is for, and testing with a user changes a design.',
+	applicable_outcomes: ['DT4-1', 'DT4-2', 'DT4-3'],
+	differentiation: {
+		support: 'A brief template with the three parts named, and picture cards for the six objects.',
+		extension: 'Design for a second user with different needs, and compare the two prototypes.',
+		eald: 'A word wall of design terms with pictures.'
+	},
+	indicative_hours: 10,
+	overarching_questions: [
+		'What makes an everyday object well designed?',
+		'How does testing with a user change a design?'
+	],
+	references: ['Example, A. (2024). *Designing for people* (2nd ed.). Sample Press.'],
 	syllabus_registry: [
 		{
 			id: 'DT-4.1',
@@ -242,7 +257,20 @@ const productLessons: Record<string, Lesson> = {
 				formative: 'Partner check against the three parts.',
 				evidence: ['Draft brief']
 			},
-			differentiation: { support: 'Brief template with the three headings filled in as questions.' }
+			differentiation: {
+				support: 'Brief template with the three headings filled in as questions.'
+			},
+			references: [
+				{
+					citation: 'Sample Design Council. (2024). *Ten rules for everyday objects*.',
+					url: 'https://example.com/ten-rules',
+					used_for: 'Recap: the rules students read back.'
+				},
+				{
+					citation: 'Example, A. (2024). *Designing for people* (2nd ed.). Sample Press.',
+					used_for: 'Anatomy of a brief: the three parts of a brief.'
+				}
+			]
 		}
 	),
 	'03_sketching_ideas': lesson(
@@ -583,6 +611,22 @@ function goodDesign2025(): Lesson {
 	return plan;
 }
 
+/** Unit evaluations, by path: the 2025 class's, written when its unit ended. */
+const evaluations: Record<string, UnitEvaluation> = {
+	'offerings/2025_y07_class_a/evaluations/units/product_design/evaluation.json': {
+		offering: '2025-y7-class-a',
+		unit: 'units/product_design',
+		worked:
+			'Ranking real objects got everyone talking from the first lesson, and the rules the class wrote carried through to the brief.\n\nPartner checks on the brief saved a lot of marking.',
+		could_change:
+			'Give the ranking a timer: it ran long every time. Start prototypes a lesson earlier, since cutting took longer than planned.',
+		student_voice:
+			'Most said testing each other’s prototypes was the best part. Several asked for more choice of object.',
+		by: 'Sample Teacher',
+		date: '2025-06-27'
+	}
+};
+
 const deliveries: Record<string, DeliveryRecord> = {
 	'offerings/2025_y07_class_a/taught/units/product_design/lessons/01_what_makes_good_design.json': {
 		offering: '2025-y7-class-a',
@@ -869,6 +913,18 @@ function files(): Map<string, string> {
 	unit('subjects/media_arts/units/stop_motion', stopMotion, stopMotionLessons);
 	for (const [path, doc] of Object.entries(offerings)) put(path, doc);
 	for (const [path, doc] of Object.entries(deliveries)) put(path, doc);
+	for (const [path, doc] of Object.entries(evaluations)) put(path, doc);
+	put('subjects/design_tech/outcome.json', {
+		name: 'Design and technology',
+		framework: 'Sample',
+		stage: 'Stage 4',
+		outcomes: [
+			{ code: 'DT4-1', text: 'Identifies needs and writes design briefs' },
+			{ code: 'DT4-2', text: 'Generates and communicates design ideas' },
+			{ code: 'DT4-3', text: 'Makes and tests prototypes against a brief' },
+			{ code: 'DT4-4', text: 'Evaluates products and processes' }
+		]
+	});
 	put(`${SPEC_DIR}/torch_redesign.json`, torchSpec);
 	out.set(`${SPEC_DIR}/torch_redesign.md`, TORCH_NOTIFICATION);
 	out.set('assets/logo.svg', SAMPLE_LOGO);

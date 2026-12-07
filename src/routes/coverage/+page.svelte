@@ -5,6 +5,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import Failure from '#lib/components/Failure.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
 	import UnitEvaluation from '#lib/components/UnitEvaluation.svelte';
 	import {
@@ -268,6 +269,15 @@
 	</span>
 {/snippet}
 
+<!-- A class's Program: the unit as taught, to print. -->
+{#snippet programLink()}
+	{#if o}
+		<a class="btn" href={links.program(u, o, t)}>
+			<Icon name="file" size={16} /> Program
+		</a>
+	{/if}
+{/snippet}
+
 {#if !u}
 	<PageHead title="No unit given" />
 	<div class="page"><div class="msg warn"><div>Open a unit first.</div></div></div>
@@ -293,6 +303,7 @@
 				{ href: links.unit(u, o, t), label: unit.unit_title }
 			]}
 			title="Syllabus coverage"
+			actions={offering ? programLink : undefined}
 			lede={strandOf.length
 				? `How the lessons of ${strandOf.join(', ')}${chosen ? `, as ${className(chosen)} takes them,` : ''} reach each dot point of the strand. Flags are prompts for a second look, not verdicts.`
 				: offering
