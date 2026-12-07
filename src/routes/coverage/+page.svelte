@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import Failure from '#lib/components/Failure.svelte';
 	import PageHead from '#lib/components/PageHead.svelte';
+	import UnitEvaluation from '#lib/components/UnitEvaluation.svelte';
 	import {
 		agreedLessons,
 		byPhase,
@@ -30,6 +31,7 @@
 	import { entryTakes, lessonRefs, offeringEntries } from '#lib/domain/offerings.ts';
 	import { join } from '#lib/domain/paths.ts';
 	import { tasksForOffering } from '#lib/domain/tasks.ts';
+	import { evaluationPrompts } from '#lib/domain/unitEvaluation.ts';
 	import type { Lesson, Offering, RegistryEntry } from '#lib/domain/types.ts';
 	import { className, houseMap, houseOf, titleCase } from '#lib/house.ts';
 	import { links } from '#lib/links.ts';
@@ -116,7 +118,8 @@
 					idChars: Math.max(0, ...registry.map((e) => e.id.length)),
 					taughtRefs: new Set<string>(),
 					entries,
-					houses: houseMap(offerings)
+					houses: houseMap(offerings),
+					prompts: null
 				};
 			}
 
@@ -183,7 +186,16 @@
 				idChars: Math.max(0, ...registry.map((e) => e.id.length)),
 				taughtRefs: taught?.refs ?? new Set<string>(),
 				entries: offeringEntries(u, offerings),
-				houses: houseMap(offerings)
+				houses: houseMap(offerings),
+				// What the class's records already say, beside its unit evaluation.
+				prompts: offering
+					? evaluationPrompts(
+							held,
+							(ref) => plans.get(ref)?.title ?? ref,
+							split ? t : null,
+							[...calendars.values()].map((c) => c.doc)
+						)
+					: null
 			};
 		})();
 	});
@@ -263,7 +275,7 @@
 	{#await load}
 		<PageHead title={null} />
 		<div class="page"><div class="loading"><span></span><span></span><span></span></div></div>
-	{:then { unit, chosen, offering, lessonCount, revision, strandOf, report, linked, idChars, taughtRefs, entries, houses }}
+	{:then { unit, chosen, offering, lessonCount, revision, strandOf, report, linked, idChars, taughtRefs, entries, houses, prompts }}
 		{@const split = splitLinked(report.rows, linked)}
 		{@const own = split.own}
 		{@const total = own.length}
@@ -312,6 +324,22 @@
 		</PageHead>
 
 		<div class="page">
+			{#if offering && o && prompts && session.data}
+				<div class="lead">
+					<UnitEvaluation
+						data={session.data}
+						offeringPath={o}
+						{offering}
+						unitDir={u}
+						{t}
+						feedback={prompts.feedback}
+						deviations={prompts.deviations}
+						notTaught={own
+							.filter((r) => shownFlag(r) === 'UNCOVERED' && !r.toCome)
+							.map((r) => ({ id: r.entry.id, text: r.entry.text }))}
+					/>
+				</div>
+			{/if}
 			{#if revision}
 				<div class="msg note">
 					<div>
@@ -586,6 +614,11 @@
 
 	.msg {
 		margin-bottom: 24px;
+	}
+
+	/* The unit evaluation leads, at the coverage table's width. */
+	.lead {
+		max-width: 1040px;
 	}
 
 	.linked {
