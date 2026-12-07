@@ -1,0 +1,41 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Unit evaluation",
+	"description": "Almanac's starter schema: one class's evaluation of one unit, written when the unit ends. One file per class per unit, beside the class, at offerings/<offering file stem>/evaluations/<unit path relative to the subject>/evaluation.json, so offerings/2030_y8/evaluations/units/bread/evaluation.json. Three headings of prose, then who wrote it and when. Nothing that identifies a student. Replace or extend it to suit your school.",
+	"type": "object",
+	"required": ["offering", "unit"],
+	"properties": {
+		"offering": {
+			"type": "string",
+			"minLength": 1,
+			"description": "Id of the offering evaluated. Matches the 'id' of the offering file the evaluation sits beside."
+		},
+		"unit": {
+			"type": "string",
+			"pattern": "^(units|revision)(/[^/]+)+$",
+			"description": "Path to the unit's directory, relative to the offering's subject directory, as the offering's units list names it, e.g. 'units/bread'. The same path the evaluation sits under in evaluations/."
+		},
+		"worked": {
+			"type": "string",
+			"description": "What worked: what went well with this class. Prose; paragraphs separated by a blank line."
+		},
+		"could_change": {
+			"type": "string",
+			"description": "What could change: recommendations for next time, as prose."
+		},
+		"student_voice": {
+			"type": "string",
+			"description": "Student voice: how students responded and what they said. Nothing that identifies a student."
+		},
+		"by": {
+			"type": "string",
+			"minLength": 1,
+			"description": "Evaluation by: who wrote it."
+		},
+		"date": {
+			"type": "string",
+			"format": "date",
+			"description": "The day it was written or last revised."
+		}
+	}
+}

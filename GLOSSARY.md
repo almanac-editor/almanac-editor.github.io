@@ -27,6 +27,19 @@ Agreed with the owner on 2026-11-21.
 | **Phase**                    | A topic's phase, as the syllabus registry names it.                               | syllabus phase, stage |
 | **Students never see these** | What the teacher notes are: everything after the second `#` heading.              | never issued          |
 
+## Unit evaluation
+
+Agreed with the owner on 2026-12-07.
+
+| Term                  | Means                                                                                                                                      | Not                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| **Unit evaluation**   | One class's evaluation of one unit, written when the unit ends: three headings of prose, signed. Kept beside the class, never on the unit. | lesson evaluation, review |
+| **What worked**       | The unit evaluation's first heading: what went well with this class.                                                                       |                           |
+| **What could change** | The second heading: recommendations for next time, as prose. Not feedback items, which belong to a lesson's delivery records.              | recommendations, feedback |
+| **Student voice**     | The third heading: how students responded and what they said, with nothing that identifies a student.                                      | student feedback          |
+| **Evaluation by**     | The sign-off line under a unit evaluation: who wrote it and the date.                                                                      |                           |
+| **Program**           | The printed document for one class's unit: overview, lesson table with the register, syllabus traceability, references, unit evaluation.   | scope document, register  |
+
 ## Proposed, not yet confirmed
 
 Terms already in the code. Confirm or correct them, then move them up.

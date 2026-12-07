@@ -51,6 +51,13 @@ import { ConflictError, NotFoundError, type Loaded } from './domain/repo.ts';
 import type { Store, Write } from './domain/store.ts';
 import type { Lesson, Offering, RegistryEntry, SchoolCalendar, Unit } from './domain/types.ts';
 import type { OutcomeSet } from './domain/unitEdit.ts';
+import {
+	evaluationPath,
+	evaluationUnitRef,
+	fromEvaluationDraft,
+	type EvaluationDraft,
+	type UnitEvaluation
+} from './domain/unitEvaluation.ts';
 import { describeProblems } from './domain/fieldNames.ts';
 import { Schemas, type Problem } from './domain/validate.ts';
 
@@ -617,16 +624,64 @@ export class Data {
 		offeringPath: string,
 		unitDir: string
 	): Promise<{ ref: string; record: DeliveryRecord }[]> {
-		const [paths, offering] = await Promise.all([this.store.paths(), this.offering(offeringPath)]);
-		const subject = lessonRef(`${unitDir}/`)?.subject;
-		if (subject === undefined || normalise(offering.subject ?? '') !== normalise(subject))
-			return [];
+		const [paths, teaches] = await Promise.all([
+			this.store.paths(),
+			this.teaches(offeringPath, unitDir)
+		]);
+		if (!teaches) return [];
 		return Promise.all(
 			unitRecordPaths(paths.keys(), offeringPath, unitDir).map(async ({ path, ref }) => ({
 				ref,
 				record: (await this.store.readJson<DeliveryRecord>(path)).doc
 			}))
 		);
+	}
+
+	/**
+	 * One class's unit evaluation, read on demand: the one file, or null where
+	 * the class has none yet or teaches another subject.
+	 */
+	async unitEvaluation(
+		offeringPath: string,
+		unitDir: string
+	): Promise<Loaded<UnitEvaluation> | null> {
+		const path = evaluationPath(offeringPath, unitDir);
+		if (!path || !(await this.teaches(offeringPath, unitDir))) return null;
+		if (!(await this.store.has(path))) return null;
+		return this.store.readJson<UnitEvaluation>(path);
+	}
+
+	/**
+	 * Saves one class's unit evaluation in one write: over `held`, the file as
+	 * read, or as the class's first when `held` is null. Gives back what was
+	 * written, to save over next. Throws ConflictError if the file changed
+	 * since it was read (or appeared meanwhile), and an Error listing the
+	 * problems if the schema refuses it.
+	 */
+	async saveUnitEvaluation(
+		offeringPath: string,
+		offering: Offering,
+		unitDir: string,
+		held: Loaded<UnitEvaluation> | null,
+		draft: EvaluationDraft
+	): Promise<Loaded<UnitEvaluation>> {
+		const path = evaluationPath(offeringPath, unitDir);
+		const unit = evaluationUnitRef(unitDir);
+		if (!path || !unit) throw new Error(`${unitDir} is not under a units/ or revision/ directory.`);
+		const doc = fromEvaluationDraft(held?.doc ?? null, draft, offering.id, unit);
+		await this.check('evaluation.schema.json', doc);
+		const message = `Unit evaluation: ${basename(unitDir)} for ${offering.id}`;
+		const sha = held
+			? await this.store.writeJson(path, doc, held.sha, message)
+			: await this.store.createJson(path, doc, message);
+		return { doc, sha };
+	}
+
+	/** Whether the class teaches the unit's subject, as its offering names it. */
+	private async teaches(offeringPath: string, unitDir: string): Promise<boolean> {
+		const subject = lessonRef(`${unitDir}/`)?.subject;
+		const offering = await this.offering(offeringPath);
+		return subject !== undefined && normalise(offering.subject ?? '') === normalise(subject);
 	}
 
 	/** The subject's one-off lessons, as `one_offs/<name>` relative to the subject. */

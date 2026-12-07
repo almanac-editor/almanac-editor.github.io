@@ -8,6 +8,7 @@
 
 import type { Schema } from '@cfworker/json-schema';
 import calendar from './starter/calendar.schema.json';
+import evaluation from './starter/evaluation.schema.json';
 import lesson from './starter/lesson.schema.json';
 import offering from './starter/offering.schema.json';
 import outcome from './starter/outcome.schema.json';
@@ -15,6 +16,7 @@ import unit from './starter/unit.schema.json';
 
 export const STARTER_SCHEMAS: Record<string, Schema> = {
 	'calendar.schema.json': calendar as Schema,
+	'evaluation.schema.json': evaluation as Schema,
 	'lesson.schema.json': lesson as Schema,
 	'offering.schema.json': offering as Schema,
 	'outcome.schema.json': outcome as Schema,
