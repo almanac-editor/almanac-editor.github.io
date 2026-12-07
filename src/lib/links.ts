@@ -37,6 +37,8 @@ export const links = {
 	/** A unit's syllabus coverage, planned and, for a class, taught. */
 	coverage: (u: string, o?: string | null, t?: string | null) =>
 		resolve('/coverage') + query({ u, o, t }),
+	/** The Program: one class's unit as taught, with its register and unit evaluation, to save as a PDF. */
+	program: (u: string, o: string, t?: string | null) => resolve('/program') + query({ u, o, t }),
 	/** A class's calendar; `m` (`YYYY-MM`) is the month it opens on. */
 	calendar: (o: string, m?: string | null) => resolve('/calendar') + query({ o, m }),
 	/** A year's school calendar: terms, periods and days off. */

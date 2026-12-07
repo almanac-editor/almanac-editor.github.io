@@ -181,6 +181,11 @@
 				<a class="btn" href={links.coverage(u, o, t)}>
 					<Icon name="check" size={16} /> Coverage
 				</a>
+				{#if o}
+					<a class="btn" href={links.program(u, o, t)}>
+						<Icon name="file" size={16} /> Program
+					</a>
+				{/if}
 				<a class="btn" href={links.search({ u, o, t })}>
 					<Icon name="search" size={16} /> Search
 				</a>

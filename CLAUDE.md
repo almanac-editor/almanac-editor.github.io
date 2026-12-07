@@ -56,6 +56,8 @@ src/lib/domain/   plain TypeScript, no Svelte, unit-tested
   notificationEdit.ts a notification as sections, details, and parts with criteria
   notificationPdf.ts a notification laid out as students get it, for the PDF;
                   the layout render_notification.py gives the Word file
+  programDocument.ts the Program: one class's unit as taught, its register,
+                  traceability and unit evaluation, laid out for the PDF
   textBlocks.ts   a section's text as paragraphs, lists, tables: no Markdown on screen
   coverage.ts     a unit's dot points against its lessons: planned, and as taught
   search.ts       finding words in plans: each place a word appears, marked
@@ -120,7 +122,8 @@ src/lib/components/, src/routes/   UI
   does the search page when it searches a class. A
   unit's coverage page reads one class's records for that unit only
   (`Data.unitDeliveries`), and that class's unit evaluation, one file
-  (`Data.unitEvaluation`).
+  (`Data.unitEvaluation`). The Program page (`/program?u=&o=&t=`) reads the
+  same, with the unit's plans, the subject's `outcome.json` and the logo.
 - **Search reads on demand.** The search page reads the plans of the place
   searched once, when it opens, a few at a time (`mapLimit`), then searches
   them in memory on each keystroke. Nothing is indexed or saved. A folder is
