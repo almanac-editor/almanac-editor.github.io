@@ -8,7 +8,7 @@
 	import { formatDate } from '#lib/domain/deliveries.ts';
 	import { planChanged } from '#lib/domain/planDiff.ts';
 	import { timing } from '#lib/domain/lessonView.ts';
-	import { lessonRefs, offeringEntries } from '#lib/domain/offerings.ts';
+	import { lessonRefs, offeringEntries, plannedIn } from '#lib/domain/offerings.ts';
 	import { join } from '#lib/domain/paths.ts';
 	import { className, houseMap, houseOf, humanise, titleCase } from '#lib/house.ts';
 	import { subjectOf } from '#lib/domain/layout.ts';
@@ -162,7 +162,12 @@
 		<div class="page"><div class="loading"><span></span><span></span><span></span></div></div>
 	{:then { unit, offering, lessons, tasks, entries, names, houses }}
 		{@const minutes = lessons.reduce((n, l) => n + (l.lesson?.duration_minutes ?? 0), 0)}
-		{@const planned = unit.planned ?? []}
+		{@const planned = offering
+			? plannedIn(
+					unit,
+					lessons.map((l) => l.ref)
+				)
+			: (unit.planned ?? [])}
 		<PageHead
 			crumbs={[
 				{ href: links.home(), label: offering ? className(offering) : titleCase(subjectOf(u)) },

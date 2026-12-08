@@ -5,7 +5,7 @@
  */
 
 import { join, normalise } from './paths.ts';
-import type { Offering, OfferingUnit, Unit } from './types.ts';
+import type { Offering, OfferingUnit, PlannedLesson, Unit } from './types.ts';
 
 export class OfferingMismatch extends Error {}
 
@@ -69,4 +69,14 @@ export function lessonRefs(
 	term: string | null
 ): string[] {
 	return offering ? lessonsForOffering(unitDir, unit, offering, term) : [...(unit.lessons ?? [])];
+}
+
+/**
+ * The unit's `planned` lessons that belong with this teaching order, as
+ * `planned_in` in the data repo's `offering_lessons.py`. One with `after`
+ * goes where that written lesson is, so a unit taught in two parts keeps each
+ * part's planned lessons with it; one without goes with every part.
+ */
+export function plannedIn(unit: Unit, refs: string[]): PlannedLesson[] {
+	return (unit.planned ?? []).filter((p) => p.after == null || refs.includes(p.after));
 }

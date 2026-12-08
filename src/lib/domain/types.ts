@@ -103,6 +103,8 @@ export interface SharedFolder {
 /** One entry in a unit's `planned`: a lesson agreed before its plan exists. */
 export interface PlannedLesson {
 	title: string;
+	/** The written lesson it follows, as `lessons` writes it: it goes with the offering entry that holds that lesson. */
+	after?: string;
 	/** Registry ids the lesson is meant to reach; never counted as taught. */
 	ids?: string[];
 	note?: string;
