@@ -24,7 +24,9 @@
 	const load = $derived.by(() => {
 		const data = session.data;
 		if (!data || !u) return null;
-		return (async () => {
+		// The params go in as arguments: a $derived tracks only what it reads before the
+		// first await, so reading them later would keep the old lessons when only the term changes.
+		return (async (o, t) => {
 			const [unit, offerings] = await Promise.all([data.unit(u), data.offerings()]);
 			const offering = o ? (offerings.find(([path]) => path === o)?.[1] ?? null) : null;
 			if (o && !offering) throw new Error(`${o} is not an offering in this repo.`);
@@ -47,7 +49,7 @@
 				names: new Map(offerings.map(([, x]) => [x.id, className(x)])),
 				houses: houseMap(offerings)
 			};
-		})();
+		})(o, t);
 	});
 
 	/**

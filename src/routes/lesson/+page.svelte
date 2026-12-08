@@ -34,7 +34,9 @@
 		const data = session.data;
 		void session.revision;
 		if (!data || !path) return null;
-		return (async () => {
+		// The params go in as arguments: a $derived tracks only what it reads before the
+		// first await, so reading them later would keep the old lessons when only the term changes.
+		return (async (o, t) => {
 			const [unit, loaded, content, schemas, offering, offerings] = await Promise.all([
 				data.unit(u),
 				data.lesson(path),
@@ -69,7 +71,7 @@
 				store: data.store,
 				data
 			};
-		})();
+		})(o, t);
 	});
 
 	// The plan as last loaded or saved; a save replaces it without refetching.

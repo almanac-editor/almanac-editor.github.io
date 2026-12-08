@@ -32,7 +32,9 @@
 		const data = session.data;
 		void session.revision;
 		if (!data || !u) return null;
-		return (async () => {
+		// The params go in as arguments: a $derived tracks only what it reads before the
+		// first await, so reading them later would keep the old lessons when only the term changes.
+		return (async (o) => {
 			const [unit, offerings, paths, schemas] = await Promise.all([
 				data.unit(u),
 				data.offerings(),
@@ -66,7 +68,7 @@
 				start,
 				minutes: usualLength(lessons)
 			};
-		})();
+		})(o);
 	});
 
 	let title = $state('');
