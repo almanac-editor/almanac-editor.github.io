@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { dump } from './format.ts';
 import { contentPath, offeringPaths, outcomePath, unitDirs } from './layout.ts';
-import { lessonsForOffering, offeringEntries, OfferingMismatch } from './offerings.ts';
+import { lessonsForOffering, offeringEntries, OfferingMismatch, plannedIn } from './offerings.ts';
 import { join, normalise, stem } from './paths.ts';
 import { decodeBase64, encodeBase64 } from './repo.ts';
 import type { Offering, Unit } from './types.ts';
@@ -92,6 +92,24 @@ describe('lessonsForOffering', () => {
 	it('lists the entries taking a unit', () => {
 		const found = offeringEntries(dir, [['offerings/x.json', offering]]);
 		expect(found.map((f) => f.term)).toEqual(['Term 1', 'Term 2']);
+	});
+
+	it('keeps a planned lesson with the lesson it follows', () => {
+		const split: Unit = {
+			...unit,
+			planned: [
+				{ title: 'Flex B', after: 'lessons/03_hats.json' },
+				{ title: 'Flex C', after: 'lessons/02_shoes.json' },
+				{ title: 'Anywhere' }
+			]
+		};
+		const titles = (refs: string[]) => plannedIn(split, refs).map((p) => p.title);
+		expect(titles(['lessons/01_socks.json', 'lessons/03_hats.json'])).toEqual([
+			'Flex B',
+			'Anywhere'
+		]);
+		expect(titles(['lessons/02_shoes.json'])).toEqual(['Flex C', 'Anywhere']);
+		expect(titles([])).toEqual(['Anywhere']);
 	});
 });
 
